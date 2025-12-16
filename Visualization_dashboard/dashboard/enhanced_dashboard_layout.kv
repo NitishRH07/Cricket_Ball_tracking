@@ -1,0 +1,364 @@
+<EnhancedDashboardScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        canvas:
+            Color:
+                rgba: 0.1, 0.1, 0.1, 1  # Dark background
+            Rectangle:
+                size: self.size
+                pos: self.pos
+        
+        # Header with gradient effect
+        BoxLayout:
+            size_hint_y: 0.12
+            canvas.before:
+                Color:
+                    rgba: 0.1, 0.3, 0.1, 1  # Dark green
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+                Color:
+                    rgba: 0.2, 0.6, 0.2, 1  # Light green accent
+                Rectangle:
+                    pos: self.x, self.y
+                    size: self.width, 3
+            Label:
+                text: '🏏 Enhanced Cricket Analysis Dashboard'
+                color: 1, 1, 1, 1
+                font_size: '28sp'
+                bold: True
+                halign: 'center'
+        
+        # Control Panel with modern styling
+        BoxLayout:
+            size_hint_y: 0.1
+            padding: 15
+            spacing: 25
+            canvas.before:
+                Color:
+                    rgba: 0.15, 0.15, 0.15, 1  # Dark panel
+                RoundedRectangle:
+                    pos: self.pos
+                    size: self.size
+                    radius: [10]
+            
+            Label:
+                text: '📊 Select Data:'
+                size_hint_x: 0.2
+                color: 0.8, 0.9, 0.8, 1
+                bold: True
+                font_size: '18sp'
+            
+            Spinner:
+                id: file_selector
+                text: 'Select Coordinate File'
+                values: []
+                size_hint_x: 0.3
+                background_color: 0.2, 0.4, 0.2, 1
+                color: 1, 1, 1, 1
+                on_text: root.on_file_selected(self, self.text)
+            
+            Button:
+                text: '🌐 Show 3D Visualization'
+                size_hint_x: 0.2
+                background_color: 0.2, 0.6, 0.2, 1
+                color: 1, 1, 1, 1
+                bold: True
+                on_press: root.show_3d_visualization()
+            
+            Button:
+                text: '📊 Show Pitch Graph'
+                size_hint_x: 0.2
+                background_color: 0.6, 0.2, 0.6, 1
+                color: 1, 1, 1, 1
+                bold: True
+                on_press: root.show_pitch_visualization()
+            
+            Button:
+                text: '🔄 Refresh Data'
+                size_hint_x: 0.15
+                background_color: 0.2, 0.4, 0.8, 1
+                color: 1, 1, 1, 1
+                bold: True
+                on_press: root.load_and_analyze_data(root.current_file) if root.current_file else None
+        
+        # Main Content Area
+        BoxLayout:
+            orientation: 'horizontal'
+            padding: 15
+            spacing: 20
+            
+            # Left Panel - Metrics Cards
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.35
+                spacing: 20
+                
+                # Trajectory Information Card
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: 0.45
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.25, 0.15, 0.9  # Dark green card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [15]
+                    Label:
+                        text: '📈 Trajectory Information'
+                        size_hint_y: 0.15
+                        color: 0.8, 1, 0.8, 1
+                        bold: True
+                        font_size: '20sp'
+                        halign: 'center'
+                    
+                    GridLayout:
+                        cols: 2
+                        spacing: 15
+                        padding: 20
+                        row_default_height: '45dp'
+                        
+                        Label:
+                            text: '⚡ Bowling Speed:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '16sp'
+                        Label:
+                            id: speed_value
+                            text: '145.2 km/h'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                            
+                        Label:
+                            text: '📏 Delivery Length:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '16sp'
+                        Label:
+                            id: length_value
+                            text: 'Good Length'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                            
+                        Label:
+                            text: '🎯 Delivery Line:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '16sp'
+                        Label:
+                            id: line_value
+                            text: 'Middle Stump'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                
+                # Umpiring Decisions Card
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: 0.55
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.15, 0.25, 0.9  # Dark blue card
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [15]
+                    Label:
+                        text: '⚖️ Umpiring Decisions'
+                        size_hint_y: 0.15
+                        color: 0.8, 0.8, 1, 1
+                        bold: True
+                        font_size: '20sp'
+                        halign: 'center'
+                    
+                    GridLayout:
+                        cols: 2
+                        spacing: 15
+                        padding: 20
+                        row_default_height: '45dp'
+                        
+                        Label:
+                            text: '🏏 LBW Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '16sp'
+                        Label:
+                            id: lbw_value
+                            text: 'NOT OUT'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                            
+                        Label:
+                            text: '↔️ Wide Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '16sp'
+                        Label:
+                            id: wide_value
+                            text: 'NOT WIDE'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                            
+                        Label:
+                            text: '🚫 No Ball Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '16sp'
+                        Label:
+                            id: noball_value
+                            text: 'NOT A NO BALL'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                        
+                        Label:
+                            text: '🏀 Bouncer Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '16sp'
+                        Label:
+                            id: bouncer_value
+                            text: 'NOT A BOUNCER'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+                        
+                        Label:
+                            text: '🪵 Wickets:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '16sp'
+                        Label:
+                            id: wickets_value
+                            text: 'NOT HITTING'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '18sp'
+            
+            # Right Panel - Enhanced Visualization
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.65
+                
+                Label:
+                    text: '🔮 3D Trajectory Visualization Preview'
+                    size_hint_y: 0.1
+                    color: 0.9, 0.9, 1, 1
+                    bold: True
+                    font_size: '20sp'
+                    halign: 'center'
+                
+                Widget:
+                    id: visualization_preview
+                    size_hint_y: 0.9
+                    canvas:
+                        # Cricket pitch background
+                        Color:
+                            rgba: 0.8, 0.75, 0.5, 1  # Pitch color
+                        RoundedRectangle:
+                            pos: 50, 50
+                            size: 650, 300
+                            radius: [10]
+                        
+                        # Crease lines
+                        Color:
+                            rgba: 1, 1, 1, 1  # White lines
+                        Line:
+                            points: 50, 50, 700, 50, 700, 350, 50, 350, 50, 50
+                            width: 2
+                        Line:
+                            points: 650, 50, 650, 350
+                            width: 2
+                        Line:
+                            points: 600, 100, 700, 100
+                            width: 2
+                        Line:
+                            points: 600, 300, 700, 300
+                            width: 2
+                        
+                        # Stumps
+                        Color:
+                            rgba: 0.8, 0.8, 0.8, 1  # Silver stumps
+                        Rectangle:
+                            pos: 645, 100
+                            size: 5, 100
+                        Rectangle:
+                            pos: 645, 150
+                            size: 5, 100
+                        Rectangle:
+                            pos: 645, 200
+                            size: 5, 100
+                        
+                        # Ball trajectory
+                        Color:
+                            rgba: 1, 0, 0, 1  # Red ball
+                        Ellipse:
+                            pos: 100, 150
+                            size: 20, 20
+                        Ellipse:
+                            pos: 300, 250
+                            size: 20, 20
+                        Ellipse:
+                            pos: 500, 200
+                            size: 20, 20
+                        
+                        # Trajectory line
+                        Color:
+                            rgba: 0.2, 0.6, 1, 1  # Blue trajectory
+                        Line:
+                            points: 110, 160, 310, 260, 510, 210
+                            width: 3
+                        
+                        # Labels
+                        Color:
+                            rgba: 0, 0, 0, 1
+                        Rectangle:
+                            pos: 90, 120
+                            size: 40, 20
+                        Rectangle:
+                            pos: 290, 220
+                            size: 40, 20
+                        Rectangle:
+                            pos: 490, 170
+                            size: 40, 20
+                        
+                        Color:
+                            rgba: 1, 1, 1, 1
+                        Line:
+                            rectangle: 90, 120, 40, 20
+                            width: 1
+                        Line:
+                            rectangle: 290, 220, 40, 20
+                            width: 1
+                        Line:
+                            rectangle: 490, 170, 40, 20
+                            width: 1
+        
+        # Footer with instructions
+        BoxLayout:
+            size_hint_y: 0.08
+            padding: 10
+            canvas.before:
+                Color:
+                    rgba: 0.2, 0.2, 0.2, 1
+                Rectangle:
+                    size: self.size
+                    pos: self.pos
+            Label:
+                text: '💡 Tip: Select a coordinate file and click "Show 3D Visualization" to view interactive 3D ball trajectory'
+                color: 0.8, 0.8, 0.8, 1
+                halign: 'center'
+                font_size: '14sp'

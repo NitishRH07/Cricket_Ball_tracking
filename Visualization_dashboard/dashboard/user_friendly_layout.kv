@@ -1,0 +1,287 @@
+<EnhancedDashboardScreen>:
+    BoxLayout:
+        orientation: 'vertical'
+        canvas.before:
+            Color:
+                rgba: 0.1, 0.15, 0.1, 1
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # Header
+        BoxLayout:
+            size_hint_y: 0.08
+            canvas.before:
+                Color:
+                    rgba: 0.15, 0.4, 0.15, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: '🏏 CRICKET TRAJECTORY ANALYSIS DASHBOARD'
+                color: 1, 1, 1, 1
+                font_size: '24sp'
+                bold: True
+                halign: 'center'
+
+        # Control Panel
+        BoxLayout:
+            size_hint_y: 0.08
+            padding: 10
+            spacing: 15
+            canvas.before:
+                Color:
+                    rgba: 0.2, 0.25, 0.2, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+
+            Label:
+                text: '📁 Data File:'
+                color: 0.8, 1, 0.8, 1
+                font_size: '16sp'
+                bold: True
+                size_hint_x: 0.15
+
+            Spinner:
+                id: file_selector
+                text: 'Select Coordinate File'
+                values: []
+                size_hint_x: 0.45
+                background_color: 0.2, 0.5, 0.2, 1
+                color: 1, 1, 1, 1
+                on_text: root.on_file_selected(self, self.text)
+
+            Button:
+                text: '🌐 3D View'
+                size_hint_x: 0.15
+                background_color: 0.2, 0.6, 0.8, 1
+                color: 1, 1, 1, 1
+                bold: True
+                on_press: root.show_3d_visualization()
+
+            Button:
+                text: '🔄 Refresh'
+                size_hint_x: 0.15
+                background_color: 0.6, 0.4, 0.2, 1
+                color: 1, 1, 1, 1
+                bold: True
+                on_press: root.load_and_analyze_data(root.current_file) if root.current_file else None
+
+            Label:
+                text: ''
+                size_hint_x: 0.1
+
+        # Main Content Area
+        BoxLayout:
+            orientation: 'horizontal'
+            padding: 15
+            spacing: 20
+
+            # Left Panel - Metrics and Analysis
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.35
+                spacing: 20
+
+                # Delivery Metrics Card
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: 0.4
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.3, 0.15, 0.9
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [15]
+                    Label:
+                        text: '📈 DELIVERY METRICS'
+                        size_hint_y: 0.15
+                        color: 0.8, 1, 0.8, 1
+                        bold: True
+                        font_size: '18sp'
+                        halign: 'center'
+
+                    GridLayout:
+                        cols: 2
+                        spacing: 15
+                        padding: 20
+                        row_default_height: '45dp'
+
+                        Label:
+                            text: '⚡ Bowling Speed:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '15sp'
+                        Label:
+                            id: speed_value
+                            text: '145.2 km/h'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '📏 Delivery Length:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '15sp'
+                        Label:
+                            id: length_value
+                            text: 'Good Length'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '🎯 Delivery Line:'
+                            halign: 'left'
+                            color: 0.8, 0.9, 0.8, 1
+                            font_size: '15sp'
+                        Label:
+                            id: line_value
+                            text: 'Middle Stump'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                # Umpiring Decisions Card
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: 0.6
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.2, 0.35, 0.9
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [15]
+                    Label:
+                        text: '⚖️ UMPIRING DECISIONS'
+                        size_hint_y: 0.15
+                        color: 0.8, 0.8, 1, 1
+                        bold: True
+                        font_size: '18sp'
+                        halign: 'center'
+
+                    GridLayout:
+                        cols: 2
+                        spacing: 15
+                        padding: 20
+                        row_default_height: '45dp'
+
+                        Label:
+                            text: '🏏 LBW Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '15sp'
+                        Label:
+                            id: lbw_value
+                            text: 'NOT OUT'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '↔️ Wide Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '15sp'
+                        Label:
+                            id: wide_value
+                            text: 'NOT WIDE'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '🚫 No Ball Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '15sp'
+                        Label:
+                            id: noball_value
+                            text: 'NOT A NO BALL'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '🏀 Bouncer Decision:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '15sp'
+                        Label:
+                            id: bouncer_value
+                            text: 'NOT A BOUNCER'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+                        Label:
+                            text: '🪵 Wickets:'
+                            halign: 'left'
+                            color: 0.8, 0.8, 0.9, 1
+                            font_size: '15sp'
+                        Label:
+                            id: wickets_value
+                            text: 'NOT HITTING'
+                            halign: 'left'
+                            color: 1, 1, 1, 1
+                            bold: True
+                            font_size: '16sp'
+
+            # Right Panel - Visualization
+            BoxLayout:
+                orientation: 'vertical'
+                size_hint_x: 0.65
+
+                Label:
+                    text: '🎯 TRAJECTORY VISUALIZATION'
+                    size_hint_y: 0.08
+                    color: 1, 0.9, 0.6, 1
+                    bold: True
+                    font_size: '18sp'
+                    halign: 'center'
+
+                # Visualization Area
+                BoxLayout:
+                    orientation: 'vertical'
+                    size_hint_y: 0.92
+                    canvas.before:
+                        Color:
+                            rgba: 0.15, 0.15, 0.2, 0.7
+                        RoundedRectangle:
+                            pos: self.pos
+                            size: self.size
+                            radius: [15]
+
+                    Image:
+                        id: pitch_visualization
+                        source: ''
+                        allow_stretch: True
+                        keep_ratio: True
+                        size_hint: 1, 1
+
+
+        # Footer
+        BoxLayout:
+            size_hint_y: 0.05
+            canvas.before:
+                Color:
+                    rgba: 0.25, 0.3, 0.25, 1
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            Label:
+                text: '💡 Tip: Select a coordinate file and click "3D View" or "Graph View" for detailed analysis'
+                color: 0.8, 0.9, 0.8, 1
+                halign: 'center'
+                font_size: '13sp'

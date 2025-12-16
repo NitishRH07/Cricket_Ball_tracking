@@ -1,0 +1,9 @@
+# Ball Tracking System Requirements
+
+# Core requirements
+opencv-python>=4.5.0
+numpy>=1.19.0
+vpython>=7.6.0
+
+# Optional but recommended
+matplotlib>=3.3.0

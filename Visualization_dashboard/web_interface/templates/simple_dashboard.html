@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cricket Trajectory Analysis Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f0f0;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #ecf0f1;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-weight: bold;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+
+        select {
+            min-width: 250px;
+        }
+
+        button {
+            background: #3498db;
+            color: white;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        .panel {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .panel-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .metric-label {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .visualization-area {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .graph-container {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .graph-placeholder {
+            text-align: center;
+            color: #7f8c8d;
+        }
+
+        .graph-image {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 5px;
+            color: white;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            z-index: 1000;
+            transform: translateX(200%);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background: #27ae60;
+        }
+
+        .notification.error {
+            background: #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏏 Cricket Trajectory Analysis Dashboard</h1>
+        </div>
+
+        <div class="controls">
+            <div class="control-group">
+                <label for="file-selector">Select Coordinate File:</label>
+                <select id="file-selector">
+                    <option value="">Loading files...</option>
+                </select>
+            </div>
+            <button id="btn-3d">🌐 Show 3D Visualization</button>
+            <button id="btn-refresh">🔄 Refresh Data</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Loading data...</p>
+        </div>
+
+        <div class="dashboard">
+            <div class="panel">
+                <div class="panel-title">Delivery Metrics</div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">Bowling Speed</div>
+                        <div class="metric-value" id="speed-value">145.2 km/h</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Delivery Length</div>
+                        <div class="metric-value" id="length-value">Good Length</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Delivery Line</div>
+                        <div class="metric-value" id="line-value">Middle Stump</div>
+                    </div>
+                </div>
+
+                <div class="panel-title" style="margin-top: 30px;">Umpiring Decisions</div>
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-label">LBW Decision</div>
+                        <div class="metric-value" id="lbw-value">NOT OUT</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Wide Decision</div>
+                        <div class="metric-value" id="wide-value">NOT WIDE</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">No Ball Decision</div>
+                        <div class="metric-value" id="noball-value">NOT A NO BALL</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-label">Bouncer Decision</div>
+                        <div class="metric-value" id="bouncer-value">NOT A BOUNCER</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="visualization-area">
+                <div class="panel">
+                    <div class="panel-title">Trajectory Visualization</div>
+                    <div class="graph-container">
+                        <div class="graph-placeholder" id="graph-placeholder">
+                            <p>Select a coordinate file to generate visualization</p>
+                        </div>
+                        <img class="graph-image" id="graph-image">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Global variables
+        let currentFile = null;
+
+        // DOM Elements
+        const fileSelector = document.getElementById('file-selector');
+        const btn3D = document.getElementById('btn-3d');
+        const btnRefresh = document.getElementById('btn-refresh');
+        const loading = document.getElementById('loading');
+        const notification = document.getElementById('notification');
+        const graphPlaceholder = document.getElementById('graph-placeholder');
+        const graphImage = document.getElementById('graph-image');
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            loadFiles();
+            
+            // Event listeners
+            fileSelector.addEventListener('change', onFileSelected);
+            btn3D.addEventListener('click', show3DVisualization);
+            btnRefresh.addEventListener('click', refreshData);
+        });
+
+        // Load available coordinate files
+        async function loadFiles() {
+            try {
+                showLoading(true);
+                const response = await fetch('/api/files');
+                const data = await response.json();
+                
+                if (data.files && data.files.length > 0) {
+                    // Clear existing options
+                    fileSelector.innerHTML = '';
+                    
+                    // Add files to dropdown
+                    data.files.forEach(file => {
+                        const option = document.createElement('option');
+                        option.value = file;
+                        option.textContent = file;
+                        fileSelector.appendChild(option);
+                    });
+                    
+                    // Select first file
+                    currentFile = data.files[0];
+                    fileSelector.value = currentFile;
+                    
+                    // Load data for first file
+                    await loadData(currentFile);
+                    await generateGraph(currentFile); // Automatically generate graph
+                } else {
+                    fileSelector.innerHTML = '<option value="">No files available</option>';
+                    showNotification('No coordinate files found', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading files:', error);
+                fileSelector.innerHTML = '<option value="">Error loading files</option>';
+                showNotification('Failed to load coordinate files', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Handle file selection
+        async function onFileSelected() {
+            currentFile = fileSelector.value;
+            if (currentFile) {
+                await loadData(currentFile);
+                await generateGraph(currentFile); // Automatically generate graph
+            }
+        }
+
+        // Load data for selected file
+        async function loadData(filename) {
+            try {
+                showLoading(true);
+                const response = await fetch(`/api/analyze/${filename}`);
+                const data = await response.json();
+                
+                if (data.analysis) {
+                    updateDashboard(data.analysis);
+                    showNotification(`Data loaded for ${filename}`, 'success');
+                } else {
+                    showNotification('Failed to analyze file', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showNotification('Failed to load data', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Generate graph for selected file
+        async function generateGraph(filename) {
+            try {
+                showLoading(true);
+                const response = await fetch(`/api/visualize/${filename}`);
+                const data = await response.json();
+                
+                if (data.image_path) {
+                    // Display the graph
+                    graphImage.src = data.image_path;
+                    graphImage.style.display = 'block';
+                    graphPlaceholder.style.display = 'none';
+                    showNotification('Graph generated successfully', 'success');
+                } else {
+                    showNotification('Failed to generate graph', 'error');
+                }
+            } catch (error) {
+                console.error('Error generating graph:', error);
+                showNotification('Failed to generate graph', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Update dashboard with analysis data
+        function updateDashboard(analysis) {
+            document.getElementById('speed-value').textContent = analysis.speed || 'N/A';
+            document.getElementById('length-value').textContent = analysis.length || 'N/A';
+            document.getElementById('line-value').textContent = analysis.line || 'N/A';
+            document.getElementById('lbw-value').textContent = 'NOT OUT';
+            document.getElementById('wide-value').textContent = 'NOT WIDE';
+            document.getElementById('noball-value').textContent = 'NOT A NO BALL';
+            document.getElementById('bouncer-value').textContent = 'NOT A BOUNCER';
+        }
+
+        // Show 3D visualization
+        async function show3DVisualization() {
+            if (!currentFile) {
+                showNotification('Please select a coordinate file first', 'error');
+                return;
+            }
+            
+            try {
+                showLoading(true);
+                const response = await fetch(`/launch-3d/${currentFile}`);
+                const data = await response.json();
+                
+                if (data.message) {
+                    showNotification(data.message, 'success');
+                } else {
+                    showNotification('Failed to launch 3D visualization', 'error');
+                }
+            } catch (error) {
+                console.error('Error launching 3D visualization:', error);
+                showNotification('Failed to launch 3D visualization', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Refresh data
+        async function refreshData() {
+            if (currentFile) {
+                await loadData(currentFile);
+                await generateGraph(currentFile); // Also regenerate graph on refresh
+            }
+        }
+
+        // Show/hide loading indicator
+        function showLoading(show) {
+            loading.style.display = show ? 'block' : 'none';
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            notification.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
